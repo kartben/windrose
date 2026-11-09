@@ -1,0 +1,60 @@
+{#- Module details for record `m`, shared by the module page and the catalog panel. -#}
+{% set warnings = m.checks | selectattr('level', 'in', ['warning', 'error']) | list %}
+{% set notes = m.checks | selectattr('level', 'equalto', 'info') | list %}
+<article class="detail" id="module-detail" data-name="{{ m.name }}">
+  <div class="detail-head detail-intro">
+    <div class="thumb{{ ' thumb-logo' if m.image_kind == 'logo' }}"{% if not m.image %} style="--h:{{ m.hue }}"{% endif %}>{% if m.image %}<img src="{{ depth }}{{ m.image }}" alt="" width="56" height="56" loading="lazy">{% else %}<span aria-hidden="true">{{ m.initials }}</span>{% endif %}</div>
+    <div>
+      <h2 class="detail-title" id="detail-title">{{ m.title }}</h2>
+      <div class="owner">{{ m.owner }}{% if m.repo and m.repo.stars is not none %} · <span aria-hidden="true">★</span> {{ m.repo.stars | stars }}<span class="vh"> GitHub stars</span>{% endif %}</div>
+    </div>
+  </div>
+  <p class="detail-summary detail-intro">{{ m.summary }}</p>
+
+  {% if warnings %}
+  <ul class="checks checks-warn" aria-label="Warnings">
+    {% for c in warnings %}<li class="warn"><span class="ic" aria-hidden="true">!</span><span>{{ c.message | inline_code }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <section aria-labelledby="h-install-{{ m.name }}">
+    <h2 id="h-install-{{ m.name }}">Install</h2>
+    {% include '_install.html' %}
+  </section>
+
+  {% if notes %}
+  <ul class="checks" aria-label="Notes">
+    {% for c in notes %}<li class="info"><span class="ic" aria-hidden="true">i</span><span>{{ c.message | inline_code }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <section aria-labelledby="h-details-{{ m.name }}">
+    <h2 id="h-details-{{ m.name }}">Details</h2>
+    <dl class="facts">
+      <dt>Revision</dt><dd><span class="rev">{{ m.west.revision }}</span></dd>
+      <dt>License</dt><dd>{% if m.links.license %}<a href="{{ m.links.license }}" rel="noopener">{{ m.license }}</a>{% else %}{{ m.license }}{% endif %}</dd>
+      <dt>Maintainers</dt><dd>{% for p in m.maintainers %}{% if p.github %}<a href="https://github.com/{{ p.github }}" rel="noopener">{{ p.name or ('@' ~ p.github) }}</a>{% else %}{{ p.name }}{% endif %}{{ ', ' if not loop.last }}{% endfor %}</dd>
+      {% if m.repo and m.repo.pushed_at %}<dt>Last commit</dt><dd><span class="status {{ m.activity }}">{{ m.days | ago }}</span></dd>{% endif %}
+      {% if m.provides %}<dt>Includes</dt><dd>{% for p in m.provides %}{{ provides_labels[p] }}{{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
+      {% if m.dependencies %}<dt>Depends on</dt><dd>{% for d in m.dependencies %}{% if d.entry %}<a href="{{ depth }}m/{{ d.entry }}/" data-module="{{ d.entry }}">{{ d.module }}</a>{% else %}{{ d.module }}{% endif %}{{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
+    </dl>
+    <div class="links">
+      <a href="{{ m.links.repository }}" rel="noopener">Repository ↗</a>
+      {% if m.links.documentation %}<a href="{{ m.links.documentation }}" rel="noopener">Documentation ↗</a>{% endif %}
+      {% if m.links.homepage %}<a href="{{ m.links.homepage }}" rel="noopener">Homepage ↗</a>{% endif %}
+      {% if m.links.examples %}<a href="{{ m.links.examples }}" rel="noopener">Examples ↗</a>{% endif %}
+    </div>
+  </section>
+
+  {% if m.description %}
+  <section aria-labelledby="h-about-{{ m.name }}">
+    <h2 id="h-about-{{ m.name }}">About</h2>
+    <div class="prose">{{ m.description | markdown }}</div>
+  </section>
+  {% endif %}
+
+  <div class="edit-links">
+    <a href="{{ config.repository }}/edit/{{ config.branch }}/{{ m.entry_file }}" rel="noopener">Edit entry</a>
+    <a href="{{ config.repository }}/issues/new?title={{ ('Listing: ' ~ m.name) | urlencode }}" rel="noopener">Report a problem</a>
+  </div>
+</article>

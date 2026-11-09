@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% set nav = 'contribute' %}
+{% block title %}List your module · {{ config.name }}{% endblock %}
+{% block description %}Add a Zephyr module to {{ config.name }} with a short form or a pull request.{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ base_url }}/contribute/">{% endblock %}
+{% block band %}
+<section class="band band-page">
+  <div class="wrap">
+    <a class="back" href="{{ depth }}">← All modules</a>
+    <h1>List your module</h1>
+    <p class="lead">Proposed additions are evaluated against the <a href="{{ config.repository }}/blob/{{ config.branch }}/CONTRIBUTING.md#listing-criteria">listing criteria</a>.</p>
+  </div>
+</section>
+{% endblock %}
+{% block main %}
+<div class="detail-page">
+  <div class="options">
+    <section class="option option-main" aria-labelledby="h-form">
+      <h2 id="h-form">From an issue</h2>
+      <p>Describe your module in a short form.</p>
+      <a class="btn" href="{{ config.repository }}/issues/new?template=new-module.yml" rel="noopener">Open an issue ↗</a>
+    </section>
+    <section class="option" aria-labelledby="h-pr">
+      <h2 id="h-pr">With a pull request</h2>
+      <p>Add <code>modules/&lt;name&gt;.yml</code>, like the example below, and check it with <code>scripts/validate.py --online modules/&lt;name&gt;.yml</code>.</p>
+      <a class="btn btn-secondary" href="{{ config.repository }}/fork" rel="noopener">Fork the repository ↗</a>
+    </section>
+  </div>
+  {% if sample %}
+  <h2 class="example-title">Example entry</h2>
+  <div class="codebox">
+    <div class="codebox-head"><span class="path">modules/{{ sample.name }}.yml</span><button class="copy" type="button">Copy</button></div>
+    <pre>{{ sample_entry | yaml_highlight }}</pre>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
