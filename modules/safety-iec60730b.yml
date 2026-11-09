@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: safety-iec60730b
+title: IEC 60730 Class B Safety Tests
+summary: >-
+  Runs NXP's IEC 60730 Class B self-tests (CPU, RAM, flash, clock, watchdog) from a Zephyr application.
+description: |
+  [safety_iec60730b](https://github.com/nxp-mcuxpresso/mcux-safety-iec60730b) is a Zephyr module
+  providing a test subsystem that runs the IEC 60730 Class B safety self-tests from a Zephyr
+  application. [IEC 60730-1](https://webstore.iec.ch/publication/66089) Annex H Class B describes
+  the software measures a household appliance control needs to detect random hardware faults.
+
+  One vendor-neutral API exposes the tests, each selectable through Kconfig
+  (`CONFIG_IEC60730B_TEST_*`): CPU and FPU registers, program counter, RAM (March C / March X),
+  flash (CRC16 / CRC32), stack, clock, analog I/O, digital I/O and watchdog.
+
+  The tests run on one of three backends:
+
+  - **NXP HAL** (`CONFIG_IEC60730B_HAL_NXP`, default on NXP SoCs) calls the pre-certified [NXP
+    IEC 60730 Class B Safety
+    Library](https://www.nxp.com/applications/technologies/functional-safety/iec-60730-safety-standard-for-household-appliances:APIEC60730).
+  - **Zephyr HAL** (`CONFIG_IEC60730B_HAL_ZEPHYR`, default elsewhere) implements the tests on
+    Zephyr driver APIs. It is experimental and not certified.
+  - **No HAL** (`CONFIG_IEC60730B_HAL_NONE`) builds weak stubs to override with a custom backend.
+
+  Enable the subsystem with `CONFIG_IEC60730B=y`. The `zephyr/samples/safety` sample runs the
+  start-up and run-time tests. Everything under `zephyr/` is Apache-2.0; the NXP library under
+  `source/` is under the NXP software license in `IEC60730-LICENSE.txt`.
+category: security
+license: Apache-2.0 AND LicenseRef-NXP-Software-License
+maintainers:
+  - github: nxp-mcuxpresso
+links:
+  repository: https://github.com/nxp-mcuxpresso/mcux-safety-iec60730b
+  license: https://github.com/nxp-mcuxpresso/mcux-safety-iec60730b/blob/main_github/IEC60730-LICENSE.txt
+west:
+  revision: main_github
+  path: modules/safety/iec60730b
